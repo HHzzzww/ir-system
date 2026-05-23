@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>评价统计 - 信息检索系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; background: #f5f5f5; color: #333; }
+        .container { width: 100%; max-width: 960px; margin: 0 auto; padding: 20px; }
+        h1 { text-align: center; padding: 30px 0; font-size: 1.8em; }
+        .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .summary-card { background: white; border-radius: 10px; padding: 25px; box-shadow: 0 1px 6px rgba(0,0,0,0.08); text-align: center; }
+        .summary-card .num { font-size: 2em; font-weight: bold; color: #4a90d9; }
+        .summary-card .label { color: #888; margin-top: 5px; }
+        .summary-card.highlight .num { color: #27ae60; }
+        table { width: 100%; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 6px rgba(0,0,0,0.08); border-collapse: collapse; }
+        th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f8f9fa; font-weight: 600; color: #555; }
+        td { font-size: 0.92em; }
+        .precision-good { color: #27ae60; font-weight: bold; }
+        .precision-ok { color: #f39c12; font-weight: bold; }
+        .precision-low { color: #e74c3c; }
+        .nav-links { margin-top: 20px; text-align: center; }
+        .nav-links a { color: #4a90d9; text-decoration: none; }
+        .nav-links a:hover { text-decoration: underline; }
+        .empty-msg { text-align: center; padding: 80px 20px; color: #999; font-size: 1.1em; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>检索评价统计</h1>
+        <div class="summary">
+            <div class="summary-card"><div class="num">{{ total_docs }}</div><div class="label">索引文档数</div></div>
+            <div class="summary-card"><div class="num">{{ total_terms }}</div><div class="label">索引词条数</div></div>
+            <div class="summary-card"><div class="num">{{ total_imgs }}</div><div class="label">索引图片数</div></div>
+            <div class="summary-card"><div class="num">{{ total_queries }}</div><div class="label">已评价查询数</div></div>
+            <div class="summary-card highlight"><div class="num">{{ "%.1f"|format(avg_precision * 100) }}%</div><div class="label">平均准确率</div></div>
+        </div>
+        {% if evaluations %}
+        <table>
+            <thead><tr><th>查询</th><th>相关文档数</th><th>展示文档数</th><th>Precision</th></tr></thead>
+            <tbody>
+                {% for ev in evaluations %}
+                <tr>
+                    <td>{{ ev.query }}</td>
+                    <td>{{ ev.total_relevant_in_top }}</td>
+                    <td>{{ ev.displayed }}</td>
+                    <td>
+                        {% set p = ev.precision %}
+                        {% if p >= 0.5 %}<span class="precision-good">{{ "%.1f"|format(p*100) }}%</span>
+                        {% elif p >= 0.3 %}<span class="precision-ok">{{ "%.1f"|format(p*100) }}%</span>
+                        {% else %}<span class="precision-low">{{ "%.1f"|format(p*100) }}%</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-msg"><p>暂无评价数据</p></div>
+        {% endif %}
+        <div class="nav-links"><a href="/">返回首页</a></div>
+    </div>
+</body>
+</html>

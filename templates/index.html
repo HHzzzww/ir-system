@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>信息检索系统 - VSM 多媒体</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: #f5f5f5; color: #333;
+            min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+        }
+        .container { width: 100%; max-width: 960px; padding: 20px; }
+        header { text-align: center; padding: 50px 20px 30px; }
+        header h1 { font-size: 2.2em; color: #1a1a2e; margin-bottom: 10px; }
+        header p { color: #666; font-size: 1.05em; }
+        .search-box { background: white; border-radius: 12px; padding: 30px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+        .search-form { display: flex; gap: 10px; }
+        .search-input {
+            flex: 1; padding: 14px 20px; font-size: 1.05em;
+            border: 2px solid #e0e0e0; border-radius: 8px; outline: none;
+        }
+        .search-input:focus { border-color: #4a90d9; }
+        .search-btn {
+            padding: 14px 30px; font-size: 1.05em; background: #4a90d9;
+            color: white; border: none; border-radius: 8px; cursor: pointer;
+        }
+        .search-btn:hover { background: #357abd; }
+        .mode-tabs {
+            display: flex; gap: 8px; margin-top: 15px; justify-content: center;
+        }
+        .mode-tab {
+            padding: 6px 18px; border-radius: 16px; cursor: pointer;
+            border: 1.5px solid #d0d0d0; background: white; font-size: 0.9em;
+            transition: all 0.2s;
+        }
+        .mode-tab.active { background: #4a90d9; color: white; border-color: #4a90d9; }
+        .query-hints { margin-top: 20px; color: #888; font-size: 0.9em; }
+        .query-hints span {
+            display: inline-block; background: #e8f0fe; color: #4a90d9;
+            padding: 4px 12px; border-radius: 14px; margin: 3px; cursor: pointer;
+            font-size: 0.88em; transition: background 0.2s;
+        }
+        .query-hints span:hover { background: #d0e0f8; }
+        .info {
+            margin-top: 30px; display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px;
+        }
+        .info-card {
+            background: white; border-radius: 10px; padding: 20px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.06); text-align: center;
+        }
+        .info-card .num { font-size: 1.8em; font-weight: bold; color: #4a90d9; }
+        .info-card .label { color: #888; margin-top: 5px; font-size: 0.95em; }
+        .error-msg {
+            background: #fff3cd; border: 1px solid #ffc107; border-radius: 8px;
+            padding: 12px 20px; margin-top: 15px; color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>信息检索系统</h1>
+            <p>向量空间模型 (VSM) &middot; 多媒体检索（文本 + 图片）&middot; CS / AI 领域 &middot; jieba 分词</p>
+        </header>
+        <div class="search-box">
+            <form class="search-form" action="/search" method="GET">
+                <input type="hidden" name="mode" id="modeInput" value="all">
+                <input class="search-input" type="text" name="q"
+                       placeholder="输入查询，如：Transformer 架构图、CNN 网络结构 等"
+                       value="{{ query or '' }}" autofocus>
+                <button class="search-btn" type="submit">搜索</button>
+            </form>
+            {% if error %}
+            <div class="error-msg">{{ error }}</div>
+            {% endif %}
+            <div class="mode-tabs">
+                <span class="mode-tab active" onclick="setMode('all', this)">全部（文本+图片）</span>
+                <span class="mode-tab" onclick="setMode('text', this)">仅文本</span>
+                <span class="mode-tab" onclick="setMode('images', this)">仅图片</span>
+            </div>
+            <div class="query-hints">
+                试试：
+                <span onclick="searchHint('Transformer 注意力机制 架构')">Transformer 架构</span>
+                <span onclick="searchHint('卷积神经网络 CNN 结构图')">CNN 结构图</span>
+                <span onclick="searchHint('大模型 Agent RAG 流程图')">大模型 流程图</span>
+                <span onclick="searchHint('微服务 架构设计 系统部署')">微服务架构</span>
+                <span onclick="searchHint('数据库 ER图 SQL优化')">数据库设计</span>
+            </div>
+        </div>
+        <div class="info">
+            <div class="info-card"><div class="num">{{ total_docs }}</div><div class="label">索引文档数</div></div>
+            <div class="info-card"><div class="num">{{ total_imgs }}</div><div class="label">索引图片数</div></div>
+            <div class="info-card"><div class="num">VSM+TF-IDF</div><div class="label">检索模型</div></div>
+            <div class="info-card"><div class="num">文本+图片</div><div class="label">检索类型</div></div>
+        </div>
+    </div>
+    <script>
+    function setMode(mode, el) {
+        document.getElementById('modeInput').value = mode;
+        document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+    }
+    function searchHint(query) {
+        document.querySelector('.search-input').value = query;
+        document.querySelector('.search-form').submit();
+    }
+    </script>
+</body>
+</html>
